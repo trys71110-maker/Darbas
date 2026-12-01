@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <title>DarboŽemėlapis.lt – Visa Lietuva</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; }
+    header { background: #0f172a; color: white; padding: 15px 20px; font-size: 20px; font-weight: bold; }
+    .main { display: flex; flex: 1; }
+    .list { width: 360px; padding: 15px; background: #f8fafc; border-right: 1px solid #cbd5e1; overflow-y: auto; }
+    .card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 10px; cursor: pointer; }
+    .card:hover { border-color: #0284c7; }
+    .sal { color: green; font-weight: bold; margin: 5px 0; }
+    .btn { display: block; background: #0284c7; color: white; text-align: center; padding: 8px; border-radius: 5px; text-decoration: none; margin-top: 8px; }
+    #map { flex: 1; height: 100%; }
+  </style>
+</head>
+<body>
+
+<header>DarboŽemėlapis.lt – Visa Lietuva</header>
+<div class="main">
+  <div class="list" id="list">Kraunama iš tavo Google lentelės...</div>
+  <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com"></script>
+<script>
+  const map = L.map('map').setView([55.1694, 23.8813], 7);
+  L.tileLayer('https://{s}://{z}/{x}/{y}.png').addTo(map);
+
+  fetch("https://google.com")
+    .then(r => r.json())
+    .then(data => {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      data.forEach(j => {
+        const d = document.createElement('div');
+        d.className = 'card';
+        d.innerHTML = `<b>${j.t}</b><br><small>${j.c} • ${j.city}</small><div class="sal">${j.s}</div><a href="${j.u}" target="_blank" class="btn">Į skelbimą ↗</a>`;
+        d.onclick = () => map.setView([j.lat, j.lng], 15);
+        list.appendChild(d);
+        if(j.lat && j.lng) L.marker([j.lat, j.lng]).addTo(map).bindPopup(`<b>${j.t}</b><br>${j.c}`);
+      });
+    });
+</script>
+</body>
+</html>
