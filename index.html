@@ -2,46 +2,67 @@
 <html lang="lt">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DarboŽemėlapis.lt – Visa Lietuva</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://unpkg.com" />
   <link rel="stylesheet" href="https://unpkg.com" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { display: flex; flex-direction: column; height: 100vh; }
-    header { background: #0f172a; color: white; padding: 15px 20px; font-size: 20px; font-weight: bold; }
-    .main { display: flex; flex: 1; }
-    .list { width: 360px; padding: 15px; background: #f8fafc; border-right: 1px solid #cbd5e1; overflow-y: auto; }
-    .card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 10px; cursor: pointer; }
-    .card:hover { border-color: #0284c7; }
-    .sal { color: green; font-weight: bold; margin: 5px 0; }
-    .btn { display: block; background: #0284c7; color: white; text-align: center; padding: 8px; border-radius: 5px; text-decoration: none; margin-top: 8px; }
+    header { background: #0f172a; color: white; padding: 14px 20px; font-size: 20px; font-weight: bold; display: flex; justify-content: space-between; }
+    .main { display: flex; flex: 1; overflow: hidden; }
+    .list { width: 380px; padding: 15px; background: #f8fafc; border-right: 1px solid #cbd5e1; overflow-y: auto; }
+    .card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 12px; cursor: pointer; }
+    .card:hover { border-color: #0284c7; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .sal { color: #166534; background: #dcfce7; display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; margin: 6px 0; font-size: 13px; }
+    .btn { display: block; background: #0284c7; color: white; text-align: center; padding: 8px; border-radius: 5px; text-decoration: none; margin-top: 8px; font-size: 14px; }
+    .btn:hover { background: #0369a1; }
     #map { flex: 1; height: 100%; }
   </style>
 </head>
 <body>
 
-<header>DarboŽemėlapis.lt – Visa Lietuva</header>
+<header>
+  <div>DarboŽemėlapis.lt – Visa Lietuva</div>
+  <div style="font-size: 14px; font-weight: normal;">Skelbimų: <b id="count">0</b></div>
+</header>
 <div class="main">
   <div class="list" id="list">Kraunama iš tavo Google lentelės...</div>
   <div id="map"></div>
 </div>
 
 <script src="https://unpkg.com"></script>
+<script src="https://unpkg.com"></script>
 <script>
   const map = L.map('map').setView([55.1694, 23.8813], 7);
-  L.tileLayer('https://{s}://{z}/{x}/{y}.png').addTo(map);
+  L.tileLayer('https://{s}://{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  const markers = L.markerClusterGroup();
+  map.addLayer(markers);
 
   fetch("https://google.com")
     .then(r => r.json())
     .then(data => {
       const list = document.getElementById('list');
       list.innerHTML = '';
+      document.getElementById('count').innerText = data.length;
+      
       data.forEach(j => {
         const d = document.createElement('div');
         d.className = 'card';
-        d.innerHTML = `<b>${j.t}</b><br><small>${j.c} • ${j.city}</small><div class="sal">${j.s}</div><a href="${j.u}" target="_blank" class="btn">Į skelbimą ↗</a>`;
-        d.onclick = () => map.setView([j.lat, j.lng], 15);
+        d.innerHTML = `<b>${j.t}</b><br><small>${j.c} • ${j.city} (${j.a})</small><br><div class="sal">${j.s}</div><a href="${j.u}" target="_blank" class="btn">Atidaryti skelbimą ↗</a>`;
+        d.onclick = (e) => {
+          if (e.target.tagName !== 'A') map.setView([j.lat, j.lng], 15);
+        };
         list.appendChild(d);
-        if(j.lat && j.lng) L.marker([j.lat, j.lng]).addTo(map).bindPopup(`<b>${j.t}</b><br>${j.c}`);
+        
+        if(j.lat && j.lng) {
+          const m = L.marker([j.lat, j.lng]).bindPopup(`<b>${j.t}</b><br>${j.c}<br><b style="color:green;">${j.s}</b><br><a href="${j.u}" target="_blank">Eiti į skelbimą ↗</a>`);
+          markers.addLayer(m);
+        }
       });
     });
 </script>
