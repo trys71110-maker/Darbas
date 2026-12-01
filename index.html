@@ -36,31 +36,24 @@
     attribution: '© OpenStreetMap'
   }).addTo(map);
 
-  fetch("https://google.com")
+  fetch("https://script.google.com/macros/s/AKfycbxp-mKl5H5E-f5XE-hcERaySV-xdA4AuMSAGvNtuf4QZ3QAsP_UTJTWt1HAzMmbI4IR/exec")
     .then(r => r.json())
     .then(data => {
       const list = document.getElementById('list');
       list.innerHTML = '';
-      if (!data || data.length === 0) {
-        list.innerHTML = '<p style="color:#64748b;">Lentelėje dar nėra skelbimų su koordinatėmis. Patikrink Google Sheets G stulpelį.</p>';
-        return;
-      }
       document.getElementById('count').innerText = data.length;
       data.forEach(j => {
         const d = document.createElement('div');
         d.className = 'card';
-        d.innerHTML = `<b>${j.t}</b><br><small>${j.c} • ${j.city} (${j.a})</small><br><div class="sal">${j.s}</div><a href="${j.u}" target="_blank" class="btn">Atidaryti skelbimą ↗</a>`;
+        d.innerHTML = `<b>${j.t}</b><br><small>${j.c} • ${j.city} (${j.a})</small><br><div class="sal">${j.s} €</div><a href="${j.u}" target="_blank" class="btn">Atidaryti skelbimą ↗</a>`;
         d.onclick = (e) => {
           if (e.target.tagName !== 'A') map.setView([j.lat, j.lng], 15);
         };
         list.appendChild(d);
         if(j.lat && j.lng) {
-          L.marker([j.lat, j.lng]).addTo(map).bindPopup(`<b>${j.t}</b><br>${j.c}<br><b style="color:green;">${j.s}</b><br><a href="${j.u}" target="_blank">Eiti į skelbimą ↗</a>`);
+          L.marker([j.lat, j.lng]).addTo(map).bindPopup(`<b>${j.t}</b><br>${j.c}<br><b style="color:green;">${j.s} €</b><br><a href="${j.u}" target="_blank">Eiti į skelbimą ↗</a>`);
         }
       });
-    })
-    .catch(err => {
-      document.getElementById('list').innerHTML = '<p style="color:red;">Klaida kraunant duomenis iš Google lentelės.</p>';
     });
 </script>
 </body>
