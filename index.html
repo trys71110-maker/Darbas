@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DarboŽemėlapis.lt – Visa Lietuva</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://cloudflare.com" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     html, body { height: 100%; margin: 0; }
@@ -29,10 +29,10 @@
   <div id="map"></div>
 </div>
 
-<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
 <script>
   const map = L.map('map').setView([55.1694, 23.8813], 7);
-  L.tileLayer('https://{s}://{z}/{x}/{y}.png', {
+  L.tileLayer('https://cartocdn.com{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap'
   }).addTo(map);
 
