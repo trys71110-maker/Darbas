@@ -36,7 +36,8 @@
     attribution: '© OpenStreetMap'
   }).addTo(map);
 
-  fetch("https://script.google.com/macros/s/AKfycbxp-mKl5H5E-f5XE-hcERaySV-xdA4AuMSAGvNtuf4QZ3QAsP_UTJTWt1HAzMmbI4IR/exec")
+  fetch("https://script.google.com/macros/s/AKfycbxp-mKl5H5E-f5XE-hcERaySV-xdA4AuMSAGvNtuf4QZ3QAsP_UTJTWt1HAzMmbI4IR/exec
+")
     .then(r => r.json())
     .then(data => {
       const list = document.getElementById('list');
